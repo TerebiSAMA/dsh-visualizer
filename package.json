@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-visualizer",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "description": "DSH 插件：把 ```viz 代码围栏渲染成对话内、跟随主题的 HTML/SVG 可视化。",
   "type": "module",
@@ -19,7 +19,7 @@
     "README.md"
   ],
   "engines": {
-    "dsh": "^0.2.3-alpha.2"
+    "dsh": "^0.2.3-alpha.2 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {
