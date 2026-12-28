@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "内联可视化",
+    "description": "把 ```viz 代码围栏渲染成助手消息里的实时 HTML/SVG 可视化，运行在跟随应用明暗主题的沙箱 iframe 中。适合普通代码块无法呈现的图表、示意图和可交互解释；围栏内容必须是 HTML 片段或 SVG，不能包含 DOCTYPE、html、head 或 body。脚本在 iframe 内运行、无法访问应用；外部资源仅限 cdnjs、jsDelivr、unpkg 和 esm.sh，本机图片绝对路径无法加载。"
+  }
+}

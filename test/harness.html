@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>visualizer frame harness</title>
+<style>
+  body { margin: 0; padding: 24px; background: #ffffff; font-family: system-ui, sans-serif; }
+  h1 { font: 500 15px/1.4 system-ui, sans-serif; margin: 0 0 16px; color: #1f1f1d; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cell { border: 1px solid rgba(31,31,29,.12); border-radius: 12px; padding: 12px; }
+  .cell h2 { font: 500 13px/1.4 system-ui, sans-serif; margin: 0 0 8px; color: #5f5e5a; }
+  .dark-cell { background: #1c1c1a; border-color: rgba(241,239,232,.16); }
+  .dark-cell h2 { color: #b4b2a9; }
+  iframe { width: 100%; border: 0; display: block; background: transparent; }
+</style>
+</head>
+<body>
+<h1>visualizer iframe harness (srcdoc payload test)</h1>
+<p id="status" style="font: 13px/1.5 system-ui, sans-serif; color: #5f5e5a; margin: 0 0 14px;">waiting for height messages…</p>
+<div class="row">
+  <div class="cell"><h2>light tokens</h2><iframe id="light" title="light" sandbox="allow-scripts"></iframe></div>
+  <div class="cell dark-cell"><h2>dark tokens</h2><iframe id="dark" title="dark" sandbox="allow-scripts"></iframe></div>
+</div>
+<script>
+window.__DSH_VISUALIZER_TEST__ = true;
+window.__ModuleLoader__ = {
+  load: function (plugin) {
+    window.__plugin = plugin;
+    try {
+      window.__module = plugin.factory(function () {
+        return { createElement: function () { return null; } };
+      });
+    } catch (error) {
+      window.__factoryError = String(error && error.stack ? error.stack : error);
+    }
+  }
+};
+</script>
+<script src="../client.js"></script>
+<script>
+(function () {
+  var internals = window.__dshVisualizerInternals;
+  if (!internals) {
+    var message = window.__factoryError ? window.__factoryError : 'test hook missing';
+    document.body.insertAdjacentHTML('beforeend', '<pre data-error style="color:#b42318;white-space:pre-wrap">' + message + '</pre>');
+    return;
+  }
+  var code = [
+    '\u003ch2 class="sr-only"\u003etest visualizer\u003c/h2\u003e',
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px">',
+    '<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px"><div style="font-size:12px;color:var(--color-text-secondary)">脚本状态</div><div id="probe" style="font-size:22px;font-weight:500;color:var(--color-text-primary)">待执行</div></div>',
+    '<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px"><div style="font-size:12px;color:var(--color-text-secondary)">主题</div><div style="font-size:22px;font-weight:500;color:var(--color-text-info)">token</div></div>',
+    '<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px"><div style="font-size:12px;color:var(--color-text-secondary)">高度</div><div id="h" style="font-size:22px;font-weight:500">-</div></div>',
+    '</div>',
+    '<svg viewBox="0 0 680 120" width="100%" role="img" aria-label="bar chart">',
+    '<rect x="40" y="80" width="80" height="30" fill="var(--color-text-info)" rx="4"/>',
+    '<rect x="160" y="50" width="80" height="60" fill="var(--color-text-info)" rx="4"/>',
+    '<rect x="280" y="30" width="80" height="80" fill="var(--color-text-info)" rx="4"/>',
+    '<text x="40" y="112" font-size="12" fill="var(--color-text-secondary)">inline svg</text>',
+    '</svg>',
+    '<script>document.getElementById("probe").textContent = "已执行";</' + 'script>'
+  ].join('');
+
+  var lightTheme = {
+    dark: false,
+    vars: {
+      '--color-background-primary': '#ffffff',
+      '--color-background-secondary': '#f7f7f5',
+      '--color-background-tertiary': '#f1efe8',
+      '--color-text-primary': '#1f1f1d',
+      '--color-text-secondary': '#5f5e5a',
+      '--color-text-info': '#185fa5',
+      '--color-border-tertiary': 'rgba(31,31,29,.15)',
+      '--color-border-secondary': 'rgba(31,31,29,.3)',
+      '--color-border-primary': 'rgba(31,31,29,.45)',
+      '--font-sans': 'system-ui, -apple-system, sans-serif',
+      '--font-mono': 'ui-monospace, Menlo, monospace',
+      '--border-radius-md': '8px',
+      '--border-radius-lg': '12px',
+      '--border-radius-xl': '16px'
+    }
+  };
+  var darkTheme = {
+    dark: true,
+    vars: {
+      '--color-background-primary': '#1c1c1a',
+      '--color-background-secondary': '#262624',
+      '--color-background-tertiary': '#2f2f2c',
+      '--color-text-primary': '#f1efe8',
+      '--color-text-secondary': '#b4b2a9',
+      '--color-text-info': '#85b7eb',
+      '--color-border-tertiary': 'rgba(241,239,232,.15)',
+      '--color-border-secondary': 'rgba(241,239,232,.3)',
+      '--color-border-primary': 'rgba(241,239,232,.45)',
+      '--font-sans': 'system-ui, -apple-system, sans-serif',
+      '--font-mono': 'ui-monospace, Menlo, monospace',
+      '--border-radius-md': '8px',
+      '--border-radius-lg': '12px',
+      '--border-radius-xl': '16px'
+    }
+  };
+
+  var frames = [
+    { id: 'light', theme: lightTheme },
+    { id: 'dark', theme: darkTheme }
+  ];
+  var pending = frames.length;
+  var received = {};
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (!data || data.type !== 'dsh-viz-height') return;
+    for (var i = 0; i < frames.length; i += 1) {
+      var frame = document.getElementById(frames[i].id);
+      if (frame && event.source === frame.contentWindow) {
+        frame.style.height = Math.max(80, Math.ceil(data.height)) + 'px';
+        received[frames[i].id] = Math.ceil(data.height);
+        pending = Math.max(0, pending - 1);
+        document.getElementById('status').textContent = 'height messages: '
+          + JSON.stringify(received) + (pending === 0 ? ' (all frames reported)' : '');
+        if (pending === 0) document.title = 'ready';
+      }
+    }
+  });
+  frames.forEach(function (entry) {
+    var frame = document.getElementById(entry.id);
+    frame.srcdoc = internals.buildSrcDoc(code, entry.theme);
+    frame.style.height = '60px';
+  });
+})();
+</script>
+</body>
+</html>

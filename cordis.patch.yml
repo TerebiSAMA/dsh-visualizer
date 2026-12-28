@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-visualizer
+      name: '@local/dsh-visualizer'

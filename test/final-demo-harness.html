@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>viz final demo harness</title>
+<style>
+  html,body{margin:0;padding:0}
+  body{background:#f7f7f8;padding:24px;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .head{font:12px/1.6 -apple-system,"Segoe UI",sans-serif;color:#666;margin:0 0 14px}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .pane{border-radius:12px;padding:16px;overflow:hidden}
+  .pane.light{background:#ffffff;border:1px solid #00000026}
+  .pane.dark{background:#151517;border:1px solid #ffffff26}
+  .pane-label{font:11px/1.4 -apple-system,"Segoe UI",sans-serif;color:#888;margin:0 0 10px}
+  iframe{border:0;display:block;width:100%;background:transparent}
+</style>
+</head>
+<body>
+<p class="head" id="head">viz final demo harness — loading…</p>
+<div class="stage">
+  <div class="pane light"><div class="pane-label">light · real DSH tokens</div><iframe id="f-light" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+  <div class="pane dark"><div class="pane-label">dark · real DSH tokens</div><iframe id="f-dark" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+</div>
+<script>window.__DSH_VISUALIZER_TEST__ = true;</script>
+<script>
+(function () {
+  window.__ModuleLoader__ = {
+    load: function (plugin) {
+      const req = function () {
+        return { createElement: function () { return null; } };
+      };
+      window.__vizPlugin = plugin.factory(req);
+    },
+  };
+})();
+</script>
+<script src="../client.js"></script>
+<script type="text/plain" id="fragment">
+<style>
+  h2.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .viz-wrap{font-family:var(--font-sans);font-size:var(--font-size-base);line-height:1.6;color:var(--color-text-primary)}
+  .viz-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}
+  .viz-metric{background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px}
+  .viz-metric .k{color:var(--color-text-secondary);font-size:13px}
+  .viz-metric .v{font-size:24px;font-weight:500;line-height:1.25;margin-top:2px}
+  .viz-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px}
+  .viz-node{background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 10px;white-space:nowrap}
+  .viz-arrow{color:var(--color-text-tertiary);font-size:12px}
+  .viz-note{color:var(--color-text-secondary);font-size:13px;margin:0}
+  .viz-info{color:var(--color-text-info);font-weight:500}
+</style>
+<h2 class="sr-only">viz 插件渲染链路</h2>
+<div class="viz-wrap">
+  <div class="viz-metrics">
+    <div class="viz-metric"><div class="k">围栏语言</div><div class="v">viz</div></div>
+    <div class="viz-metric"><div class="k">渲染沙箱</div><div class="v">allow-scripts</div></div>
+    <div class="viz-metric"><div class="k">主题</div><div class="v">宿主 token</div></div>
+  </div>
+  <div class="viz-flow">
+    <span class="viz-node">对话里的可视化片段</span><span class="viz-arrow">→</span>
+    <span class="viz-node">fence 渲染层拦截</span><span class="viz-arrow">→</span>
+    <span class="viz-node">沙箱 iframe 执行</span><span class="viz-arrow">→</span>
+    <span class="viz-node">自动高度 + 主题同步</span>
+  </div>
+  <p class="viz-note">流式时先显示普通代码块，片段写完再渲染；外部资源只允许 4 个 CDN，本机图片不加载。<span class="viz-info">信息色应为 DSH 链接蓝。</span></p>
+</div>
+</script>
+<script>
+(function () {
+  const head = document.getElementById('head');
+  const internals = window.__dshVisualizerInternals;
+  if (!internals) { head.textContent = 'FAIL: internals missing'; return; }
+
+  const COMMON = {
+    '--dsw-font-family': '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+    '--ds-font-family-code': '"SF Mono", Consolas, "Liberation Mono", monospace',
+    '--dsh-content-font-size': '14px',
+    '--dsh-code-font-size': '11px',
+  };
+  // Values copied from dsh-client-ui-theme/src/styles/design-platform.css.
+  const LIGHT = Object.assign({}, COMMON, {
+    '--dsw-alias-bg-base': 'rgb(255, 255, 255)',
+    '--dsw-alias-bg-layer-1': 'rgb(255, 255, 255)',
+    '--dsw-alias-bg-layer-2': 'rgb(255, 255, 255)',
+    '--dsw-alias-label-primary': 'rgb(15, 17, 21)',
+    '--dsw-alias-label-secondary': 'rgb(97, 102, 107)',
+    '--dsw-alias-label-tertiary': 'rgb(129, 133, 140)',
+    '--dsw-alias-link': 'rgb(65, 118, 230)',
+    '--dsw-alias-brand-primary': 'rgb(15, 17, 21)',
+    '--dsw-alias-state-error-primary': 'rgb(236, 19, 19)',
+    '--dsw-alias-state-success-primary': 'rgb(34, 197, 94)',
+    '--dsw-alias-state-warn-primary': 'rgb(245, 158, 11)',
+    '--dsw-alias-border-l1': 'rgba(0, 0, 0, 0.04)',
+    '--dsw-alias-border-l2': 'rgba(0, 0, 0, 0.1)',
+    '--dsw-alias-border-l3': 'rgba(0, 0, 0, 0.12)',
+    '--dsw-alias-border-l4': 'rgba(0, 0, 0, 0.16)',
+  });
+  const DARK = Object.assign({}, COMMON, {
+    '--dsw-alias-bg-base': 'rgb(21, 21, 23)',
+    '--dsw-alias-bg-layer-1': 'rgb(35, 35, 36)',
+    '--dsw-alias-bg-layer-2': 'rgb(44, 44, 46)',
+    '--dsw-alias-label-primary': 'rgb(245, 247, 250)',
+    '--dsw-alias-label-secondary': 'rgb(207, 211, 214)',
+    '--dsw-alias-label-tertiary': 'rgb(173, 178, 184)',
+    '--dsw-alias-link': 'rgb(122, 170, 255)',
+    '--dsw-alias-brand-primary': 'rgb(245, 247, 250)',
+    '--dsw-alias-state-error-primary': 'rgb(242, 90, 90)',
+    '--dsw-alias-state-success-primary': 'rgb(34, 197, 94)',
+    '--dsw-alias-state-warn-primary': 'rgb(245, 158, 11)',
+    '--dsw-alias-border-l1': 'rgba(255, 255, 255, 0.06)',
+    '--dsw-alias-border-l2': 'rgba(255, 255, 255, 0.12)',
+    '--dsw-alias-border-l3': 'rgba(255, 255, 255, 0.16)',
+    '--dsw-alias-border-l4': 'rgba(255, 255, 255, 0.2)',
+  });
+  function apply(tokens) {
+    const style = document.body.style;
+    for (const key in tokens) style.setProperty(key, tokens[key]);
+  }
+  function themeWith(tokens, dark) {
+    apply(tokens);
+    if (dark) document.body.setAttribute('data-ds-dark-theme', '');
+    else document.body.removeAttribute('data-ds-dark-theme');
+    return internals.readTheme();
+  }
+
+  const HEIGHTS = {};
+  window.addEventListener('message', function (event) {
+    const data = event.data || {};
+    if (data.type !== 'dsh-viz-height') return;
+    const which = event.source === frames.light.contentWindow ? 'light' : (event.source === frames.dark.contentWindow ? 'dark' : null);
+    if (!which) return;
+    HEIGHTS[which] = data.height;
+    frames[which].style.height = Math.max(80, Math.min(2200, Math.ceil(data.height))) + 'px';
+    head.textContent = 'height messages: ' + JSON.stringify(HEIGHTS) + ' (all frames reported)';
+  });
+  const fragment = document.getElementById('fragment').textContent;
+  const frames = {
+    light: document.getElementById('f-light'),
+    dark: document.getElementById('f-dark'),
+  };
+  const lightSrc = internals.buildSrcDoc(fragment, themeWith(LIGHT, false));
+  const darkSrc = internals.buildSrcDoc(fragment, themeWith(DARK, true));
+  frames.light.srcdoc = lightSrc;
+  frames.dark.srcdoc = darkSrc;
+  window.__tokensResolved = true;
+})();
+</script>
+</body>
+</html>

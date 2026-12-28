@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Inline visualizer",
+    "description": "Renders ```viz code fences as live HTML/SVG visuals inside assistant messages, in a sandboxed iframe that follows the app's light or dark theme. Use it for charts, diagrams, and interactive explainers that a plain code block cannot show; the fence content must be an HTML fragment or SVG without DOCTYPE, html, head, or body. Scripts run inside the iframe with no app access; external resources are limited to cdnjs, jsDelivr, unpkg, and esm.sh, and local image paths do not load."
+  }
+}
